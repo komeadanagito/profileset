@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 460" width="512" height="460">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c1654"/>
+      <stop offset="48%" stop-color="#b8293d"/>
+      <stop offset="82%" stop-color="#f27d42"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="62%" r="42%">
+      <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#ff9f1c" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ff9f1c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8d6"/>
+      <stop offset="55%" stop-color="#ffd43b"/>
+      <stop offset="100%" stop-color="#e85d04"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="460" fill="url(#sky)"/>
+  <!-- Retro sunburst rays -->
+  <g opacity="0.16" fill="#fff3b0">
+    <polygon points="256,280 0,60 60,0"/>
+    <polygon points="256,280 170,0 245,0"/>
+    <polygon points="256,280 350,0 430,0"/>
+    <polygon points="256,280 512,90 512,180"/>
+    <polygon points="256,280 0,210 0,290"/>
+  </g>
+  <rect width="512" height="460" fill="url(#glow)"/>
+
+  <!-- Stars -->
+  <g fill="#fff8d6">
+    <circle cx="62" cy="54" r="3"/><circle cx="138" cy="40" r="2.5"/><circle cx="424" cy="46" r="3.5"/>
+    <circle cx="464" cy="96" r="2"/><circle cx="92" cy="112" r="2"/><circle cx="378" cy="78" r="2.5"/>
+  </g>
+
+  <!-- Stylized retro clouds -->
+  <g fill="#ffe8cc" opacity="0.9">
+    <ellipse cx="90" cy="285" rx="68" ry="22"/><ellipse cx="135" cy="272" rx="45" ry="20"/>
+    <ellipse cx="425" cy="278" rx="72" ry="22"/><ellipse cx="385" cy="265" rx="46" ry="18"/>
+  </g>
+
+  <!-- Fairytale Castle Silhouette rising from the book -->
+  <g fill="#3a1959" stroke="#ffd166" stroke-width="2">
+    <rect x="210" y="132" width="92" height="122" rx="4"/>
+    <rect x="176" y="168" width="42" height="86" rx="3"/>
+    <rect x="294" y="168" width="42" height="86" rx="3"/>
+    <rect x="240" y="92" width="32" height="54"/>
+    <!-- Spire roofs -->
+    <polygon points="256,48 232,96 280,96" fill="#e63946"/>
+    <polygon points="197,128 170,170 224,170" fill="#e63946"/>
+    <polygon points="315,128 288,170 342,170" fill="#e63946"/>
+    <!-- Castle windows -->
+    <rect x="248" y="114" width="16" height="22" rx="8" fill="#ffd43b" stroke="none"/>
+    <rect x="224" y="162" width="14" height="20" rx="7" fill="#ffd43b" stroke="none"/>
+    <rect x="274" y="162" width="14" height="20" rx="7" fill="#ffd43b" stroke="none"/>
+    <rect x="190" y="190" width="12" height="18" rx="6" fill="#ffd43b" stroke="none"/>
+    <rect x="310" y="190" width="12" height="18" rx="6" fill="#ffd43b" stroke="none"/>
+  </g>
+
+  <!-- Magical Open Storybook -->
+  <g transform="translate(256,282)">
+    <!-- Book cover shadow -->
+    <path d="M-168,18 Q-84,-6 0,14 Q84,-6 168,18 L156,48 Q80,26 0,44 Q-80,26 -156,48 Z" fill="#6a1b29"/>
+    <!-- Left & Right glowing pages -->
+    <path d="M-154,10 Q-76,-28 0,6 L0,34 Q-76,2 -148,34 Z" fill="#fff8e7" stroke="#e09f3e" stroke-width="3"/>
+    <path d="M154,10 Q76,-28 0,6 L0,34 Q76,2 148,34 Z" fill="#fff2cc" stroke="#e09f3e" stroke-width="3"/>
+    <!-- Floating sparkles -->
+    <path d="M-112,-34 L-106,-22 L-94,-16 L-106,-10 L-112,2 L-118,-10 L-130,-16 L-118,-22 Z" fill="#fff8d6"/>
+    <path d="M118,-48 L123,-38 L133,-33 L123,-28 L118,-18 L113,-28 L103,-33 L113,-38 Z" fill="#fff8d6"/>
+  </g>
+
+  <!-- Bottom Retro Nintendo Box Banner -->
+  <rect x="0" y="346" width="512" height="114" fill="#1b1033" opacity="0.92"/>
+  <rect x="0" y="346" width="512" height="5" fill="#ffd43b"/>
+
+  <!-- Official Gold Seal -->
+  <g transform="translate(454,398)">
+    <circle r="30" fill="#ffd43b" stroke="#b57c00" stroke-width="3"/>
+    <circle r="23" fill="none" stroke="#8a5a00" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="0" y="-3" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="9" fill="#5c3a00">OFFICIAL</text>
+    <text x="0" y="10" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="9" fill="#5c3a00">SEAL</text>
+  </g>
+
+  <text x="26" y="400" font-family="Arial Black, Impact, sans-serif" font-size="48" font-weight="900" fill="#120824" dx="3" dy="3">TALEBOX</text>
+  <text x="26" y="400" font-family="Arial Black, Impact, sans-serif" font-size="48" font-weight="900" fill="url(#titleGrad)" stroke="#4a1500" stroke-width="2">TALEBOX</text>
+  <text x="28" y="432" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="700" fill="#ffe8cc">AI 互动小说 · DMG-TB-01</text>
+
+  <!-- Outer retro frame -->
+  <rect x="6" y="6" width="500" height="448" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6"/>
+</svg>

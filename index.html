@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>komeadanagito · Game Boy Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;700;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  />
+  <script type="module" crossorigin src="/profileset/assets/index-DJ5BS0OP.js"></script>
+  <link rel="stylesheet" crossorigin href="/profileset/assets/index-BVyXQu4U.css">
+</head>
+<body>
+  <div class="studio-vignette" aria-hidden="true"></div>
+  <div class="studio-spotlight" aria-hidden="true"></div>
+
+  <!-- 固定构图 3D 画布 -->
+  <div id="canvas-container"></div>
+
+  <!-- 顶部极简导航栏 -->
+  <header class="hud-top">
+    <div class="brand-badge">
+      <span class="nintendo-pill">QUERYONE</span>
+      <span class="brand-divider"></span>
+      <span class="brand-sub">GAME BOY ARCHIVE</span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-shell" class="glass-btn" type="button" title="切换经典灰 / 透明紫 GBC 外壳">
+        <span class="btn-icon">🎨</span>
+        <span id="shell-label">经典灰</span>
+      </button>
+      <button id="btn-sound" class="glass-btn" type="button" title="按键音效开关">
+        <span class="chip-dot"></span>
+        <span id="sound-label">SFX ON</span>
+      </button>
+      <button id="btn-eject" class="glass-btn" type="button" disabled>
+        <span>⏏ 拔卡</span>
+      </button>
+      <button id="btn-add-cart" class="glass-btn glass-btn-gold" type="button">
+        <span>+ 烧录</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 左上角：Hi-Fi 黑胶唱片机 -->
+  <aside class="left-rail">
+    <section class="vinyl-widget" aria-label="任天堂经典原声唱片机">
+      <div class="vinyl-top-row">
+        <div class="turntable">
+          <div class="vinyl-disc" id="vinyl-disc" title="点击播放/暂停">
+            <div class="vinyl-label" id="vinyl-label">
+              <div class="vinyl-hole"></div>
+            </div>
+          </div>
+          <div class="vinyl-arm" id="vinyl-arm">
+            <div class="arm-pivot"></div>
+            <div class="arm-rod"></div>
+            <div class="arm-head"></div>
+          </div>
+        </div>
+
+        <div class="vinyl-info">
+          <div class="vinyl-meta-row">
+            <span class="vinyl-kicker" id="track-index">01 / 60</span>
+            <a id="netease-open-link" class="vinyl-source-link" href="https://music.163.com/#/song?id=28021326" target="_blank" rel="noopener noreferrer" title="在网易云音乐中打开">网易云 ↗</a>
+            <span class="eq-bars" id="eq-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </span>
+          </div>
+          <div class="track-title" id="track-title">萨莉亚之歌 (Saria's Song)</div>
+          <div class="vinyl-controls">
+            <button id="btn-music-prev" class="v-btn" type="button" title="上一首">⏮</button>
+            <button id="btn-music-toggle" class="v-btn v-btn-play" type="button" title="播放/暂停">▶</button>
+            <button id="btn-music-next" class="v-btn" type="button" title="下一首">⏭</button>
+            <button id="btn-tracklist-toggle" class="v-btn v-btn-list" type="button" title="打开 3D 唱片档案馆">☰</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="track-pills hidden" id="track-pills"></div>
+    </section>
+  </aside>
+
+  <!-- 隐藏的网易云真实音频引擎（统一由上方黑胶唱片机与 3D 唱片档案馆控制，界面不再出现两套播放器） -->
+  <iframe
+    id="netease-iframe"
+    class="netease-hidden-engine"
+    frameborder="no"
+    border="0"
+    width="1"
+    height="1"
+    allow="autoplay"
+    src="https://music.163.com/outchain/player?type=2&id=28021326&auto=1&height=66"
+    aria-hidden="true"
+  ></iframe>
+
+  <!-- 中央展示舞台：默认展示个人信息与头像，划过卡带时切换为带独特动画的项目特色卡片 -->
+  <section class="center-stage" aria-live="polite">
+    <!-- 个人信息视图 -->
+    <div class="stage-card profile-view" id="profile-view">
+      <div class="profile-header">
+        <div class="avatar-ring">
+          <img
+            id="profile-avatar"
+            src="https://github.com/komeadanagito.png"
+            alt="komeadanagito 头像"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <div class="avatar-fallback" style="display:none;">K</div>
+          <span class="online-dot" title="Online"></span>
+        </div>
+        <div class="profile-meta">
+          <span class="player-tag" id="profile-role">PLAYER 01 · AI & 独立开发者</span>
+          <h1 class="profile-name" id="profile-name">komeadanagito</h1>
+        </div>
+      </div>
+
+      <p class="profile-bio" id="profile-bio">
+        热衷于构建好玩的 AI 应用、开源工具与复古交互体验。把我的作品都装进任天堂卡带里，划过卡带预览特色，点击即可插卡启动。
+      </p>
+
+      <div class="profile-tags" id="profile-tags"></div>
+
+      <div class="profile-tip">
+        <span class="tip-pulse"></span>
+        <span>划过底部 3D 卡带查看项目特色 · 点击卡带插入右侧 Game Boy</span>
+      </div>
+    </div>
+
+    <!-- 项目特色视图（带各项目专属动态特效） -->
+    <div class="stage-card project-view hidden" id="project-view">
+      <div class="fx-backdrop" id="fx-backdrop" aria-hidden="true"></div>
+
+      <div class="project-head">
+        <span class="project-badge" id="proj-badge">AI STORY</span>
+        <span class="project-code" id="proj-code">DMG-TB-01</span>
+      </div>
+
+      <div class="project-title-row">
+        <h2 class="project-title" id="proj-title">TALEBOX</h2>
+        <span class="project-sub" id="proj-sub">AI 互动小说</span>
+      </div>
+
+      <p class="project-desc" id="proj-desc"></p>
+
+      <ul class="project-features" id="proj-features"></ul>
+
+      <div class="project-footer">
+        <span class="project-url" id="proj-url"></span>
+        <div class="project-actions">
+          <button class="stage-btn-ghost" id="btn-proj-insert" type="button">插卡开机</button>
+          <button class="stage-btn-gold" id="btn-proj-open" type="button">新标签打开 ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最底部：GitHub 个人主页地址 -->
+  <footer class="bottom-github">
+    <a
+      href="https://github.com/komeadanagito"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="github-pill"
+    >
+      <svg class="gh-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+        />
+      </svg>
+      <span>github.com/komeadanagito</span>
+      <span class="gh-arrow">↗</span>
+    </a>
+  </footer>
+
+  <!-- 全屏 3D DISC™ ARCHIVE 唱片档案馆（参考 discarchive.art，默认白昼展厅，点右上角切换暗夜） -->
+  <div id="disc-archive-overlay" class="da-overlay is-light hidden" role="dialog" aria-modal="true" aria-label="DISC Archive">
+    <!-- SVG 液态融球模糊→清晰滤镜（复刻图 3 切换歌名时的液态模糊锐化特效） -->
+    <svg class="da-svg-defs" aria-hidden="true">
+      <defs>
+        <filter id="da-goo-morph" x="-15%" y="-35%" width="130%" height="170%">
+          <feGaussianBlur id="da-goo-blur" in="SourceGraphic" stdDeviation="0" result="blur" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+            result="goo"
+          />
+        </filter>
+      </defs>
+    </svg>
+    <div id="disc-canvas-host" class="da-canvas-host"></div>
+    <!-- 黑夜/白天圆形虹膜波纹过渡层 -->
+    <div id="da-theme-wipe" class="da-theme-wipe" aria-hidden="true"></div>
+
+    <!-- 顶部极简展厅导航 -->
+    <header class="da-top-bar">
+      <div class="da-top-left">
+        <span class="da-logo">DISC<sup>TM</sup></span>
+        <button id="da-btn-index" class="da-nav-link" type="button">Index</button>
+        <button id="da-btn-back" class="da-nav-link da-nav-back" type="button">← Game Boy</button>
+      </div>
+
+      <div class="da-center-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="22" height="22">
+          <rect x="2" y="2" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <circle cx="14" cy="14" r="8.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <line x1="2" y1="2" x2="26" y2="26" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+        </svg>
+      </div>
+
+      <div class="da-top-right">
+        <div class="da-mode-toggle">
+          <button id="da-mode-wave" class="da-mode-btn is-active" type="button">Wave</button>
+          <button id="da-mode-shelf" class="da-mode-btn" type="button">Shelf</button>
+        </div>
+        <button id="da-btn-theme" class="da-theme-btn is-light" type="button" title="切换黑夜 / 白天模式">
+          <span class="da-theme-sun">☀</span>
+          <span class="da-theme-moon">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 分游戏系列展馆切换栏 -->
+
+
+    <!-- 实时追踪 3D CD 右上角指槽环坐标的 45° 折角引线标注 -->
+    <div id="da-callout" class="da-callout">
+      <svg class="da-callout-elbow" width="54" height="34" viewBox="0 0 54 34" aria-hidden="true">
+        <circle cx="7" cy="27" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="7" cy="27" r="1.6" fill="currentColor"/>
+        <polyline points="10.5,23.5 28,6 54,6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      </svg>
+      <div class="da-callout-box">
+        <div class="da-callout-tag" id="da-callout-tag">blue ocarina &amp; emerald forest mist</div>
+        <div class="da-callout-meta" id="da-callout-meta">《塞尔达传说：时之笛》 · 1ST PRESS</div>
+        <button id="da-btn-lid" class="da-dp-lid-btn" type="button" style="display:none;">Open the lid · 打开盒盖</button>
+      </div>
+    </div>
+
+    <!-- Wave / Shelf 展厅底栏与弧形年代轴（进入 Inspect 模式时平滑淡出） -->
+    <div id="da-gallery-chrome" class="da-gallery-chrome">
+      <div class="da-timeline" aria-label="Disc timeline">
+        <svg class="da-timeline-arc" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 0 11 Q 600 82 1200 11" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2"/>
+        </svg>
+        <div class="da-timeline-ticks" id="da-timeline-ticks"></div>
+      </div>
+
+      <footer class="da-bottom-bar">
+        <div class="da-bottom-left">
+          <div class="da-meta" id="da-meta">08 / 32   ARC-008   1998   120MM CD-DA</div>
+          <h1 class="da-title" id="da-title">Ocarina of Time</h1>
+        </div>
+
+        <div class="da-bottom-right">
+          <p class="da-note" id="da-note"></p>
+          <div class="da-controls">
+            <button id="da-btn-inspect" class="da-ctrl-inspect" type="button" title="展开作品大图与赏析">赏析 ↗</button>
+            <button id="da-play-btn" class="da-ctrl-btn da-ctrl-play" type="button" title="播放/暂停">❚❚</button>
+            <button id="da-btn-prev" class="da-ctrl-btn" type="button" title="上一张 CD">←</button>
+            <button id="da-btn-next" class="da-ctrl-btn" type="button" title="下一张 CD">→</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- 复刻 discarchive.art 的透明叠加滚动杂志层（首屏透明露出下方实时 3D CD 盒，向下滚动进入完整画册） -->
+    <div id="da-detail-modal" class="da-dp-overlay hidden">
+      <button id="da-dp-back" class="da-dp-back" type="button">← Back</button>
+
+      <!-- 首屏透明透视窗口：直接操作下方同一画布的 3D CD 盒！ -->
+      <section class="da-dp-hero">
+        <div class="da-dp-stage-spacer" aria-hidden="true"></div>
+        <div class="da-dp-hero-controls">
+          <h1 class="da-dp-hero-title" id="da-dp-hero-title">Ocarina of Time</h1>
+          <div class="da-dp-hero-sub" id="da-dp-hero-sub">《塞尔达传说：时之笛》 · 1998 · Nintendo 64</div>
+
+          <div class="da-dp-waveform" id="da-dp-waveform" aria-hidden="true"></div>
+
+          <div class="da-dp-player-btns">
+            <button id="da-dp-restart" class="da-dp-circle" type="button" title="从头播放">↻</button>
+            <button id="da-dp-play" class="da-dp-circle da-dp-circle-lg" type="button" title="播放/暂停">❚❚</button>
+            <button id="da-dp-stop" class="da-dp-circle" type="button" title="停止">■</button>
+          </div>
+
+          <div class="da-dp-scroll-hint">SCROLL FOR MORE ↓</div>
+        </div>
+      </section>
+
+      <!-- 下方实底杂志画册正文 -->
+      <div class="da-dp-body">
+        <section class="da-dp-overview">
+          <div class="da-dp-overview-top">
+            <p class="da-dp-intro" id="da-dp-intro"></p>
+            <div class="da-dp-meta-side">
+              <div class="da-dp-meta-table" id="da-dp-meta-table"></div>
+              <div class="da-dp-spin-disc" id="da-dp-spin-disc">
+                <div class="da-dp-spin-hole"></div>
+              </div>
+            </div>
+          </div>
+          <div class="da-dp-giant-title" id="da-dp-giant-title">Ocarina of Time</div>
+        </section>
+
+        <section class="da-dp-album-sec">
+          <div class="da-dp-sec-header">
+            <span class="da-dp-sec-label">(Album)</span>
+            <p class="da-dp-essay" id="da-dp-essay"></p>
+          </div>
+          <div class="da-dp-stats" id="da-dp-stats"></div>
+          <figure class="da-dp-figure">
+            <img id="da-dp-cover-img" src="" alt="" />
+            <figcaption id="da-dp-cover-caption"></figcaption>
+          </figure>
+        </section>
+
+        <section class="da-dp-tracklist-sec">
+          <div class="da-dp-tl-head">
+            <span class="da-dp-sec-label">(Tracklist)</span>
+            <span class="da-dp-tl-tip">点击任意曲目立即切换播放并展开赏析</span>
+          </div>
+          <div class="da-dp-tracklist" id="da-dp-tracklist"></div>
+        </section>
+
+        <footer class="da-dp-footer">
+          <span>DISC™ ARCHIVE · NINTENDO SOUNDTRACK COLLECTION</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Index 目录抽屉 -->
+    <div id="da-index-drawer" class="da-index-drawer hidden">
+      <div class="da-index-inner">
+        <div class="da-index-head">
+          <span>DISC ARCHIVE · CHRONOLOGICAL INDEX (1985 — 2023)</span>
+          <button id="da-index-close" class="da-nav-link" type="button">Close ✕</button>
+        </div>
+        <nav id="da-series-bar" class="da-series-bar" aria-label="游戏系列展馆"></nav>
+        <div id="da-index-grid" class="da-index-grid"></div>
+        <a class="da-nav-link" href="https://discarchive.art/" target="_blank" rel="noopener noreferrer">3D 唱片盒与盘片模型：DISC™ Archive ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 烧录新卡带弹窗 -->
+  <div class="modal-backdrop hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">BURN NEW GAME PAK</h2>
+        <button class="modal-close" id="btn-close-modal" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="add-cart-form" class="modal-form">
+        <label>
+          <span>网站名称</span>
+          <input type="text" id="input-title" placeholder="例如: MY BLOG" maxlength="14" required />
+        </label>
+        <label>
+          <span>网站地址 (URL)</span>
+          <input type="url" id="input-url" placeholder="https://example.com" required />
+        </label>
+        <label>
+          <span>简短介绍</span>
+          <input type="text" id="input-desc" placeholder="一句话介绍这个网站" maxlength="44" />
+        </label>
+        <label>
+          <span>卡带贴纸配色</span>
+          <div class="color-picker-row">
+            <label class="color-swatch">
+              <input type="radio" name="theme" value="red" checked />
+              <span style="--sw:#d93829"></span>
+            </label>
+            <label class="color-swatch">
+              <input type="radio" name="theme" value="blue" />
+              <span style="--sw:#2b59c3"></span>
+            </label>
+            <label class="color-swatch">
+              <input type="radio" name="theme" value="green" />
+              <span style="--sw:#2d8a4e"></span>
+            </label>
+            <label class="color-swatch">
+              <input type="radio" name="theme" value="purple" />
+              <span style="--sw:#6b3fa0"></span>
+            </label>
+            <label class="color-swatch">
+              <input type="radio" name="theme" value="gold" />
+              <span style="--sw:#d48c1c"></span>
+            </label>
+          </div>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn" id="btn-cancel-modal">取消</button>
+          <button type="submit" class="modal-btn modal-btn-primary">烧录并上架</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
